@@ -60,7 +60,7 @@
     return {
       lang: lang, theme: state.theme, format: state.format, name: d.name || S.sample, title: d.title, desc: d.desc, emoji: d.emoji,
       company: clip($('company').value.trim(), 60), logo: state.logo,
-      footer: !(isPro && $('nofooter').checked), sample: locked, siteUrl: C.siteUrl
+      footer: !(open_() && $('nofooter').checked), sample: locked, siteUrl: C.siteUrl
     };
   }
   var pending = 0;
@@ -124,7 +124,7 @@
   }
 
   // ---------- حزمة الحفلة: كل الفريق ----------
-  var team = [];
+  var team = [], THUMB = 0.34;
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function buildTeam() {
     var names = $('names').value.split(/\n|,|،/).map(function (s) { return clip(s.trim(), 40); }).filter(Boolean).slice(0, 60);
@@ -134,10 +134,10 @@
     team = names.map(function (n, i) { return { name: n, id: pool[i].id, female: false }; });
     drawTeam();
   }
-  function teamOptions(m, forceSample) {
+  function teamOptions(m, scale) {
     var at = awardText(awardById(m.id), m.female);
     var o = certOptions({ name: m.name, title: at.title, desc: at.desc, emoji: at.emoji });
-    if (forceSample) o.sample = true;
+    if (scale) o.scale = scale;
     return o;
   }
   function drawTeam() {
@@ -147,13 +147,13 @@
       team.forEach(function (m) {
         var card = document.createElement('div'); card.className = 'member';
         var cv = document.createElement('canvas');
-        window.CERT.draw(cv, teamOptions(m));
+        window.CERT.draw(cv, teamOptions(m, THUMB));
         var sel = document.createElement('select');
         list.forEach(function (a) {
           var op = document.createElement('option'); op.value = a.id; op.textContent = a.emoji + ' ' + window.AWARDS.gender(a.title, m.female); sel.appendChild(op);
         });
         sel.value = m.id;
-        sel.onchange = function () { m.id = sel.value; window.CERT.draw(cv, teamOptions(m)); };
+        sel.onchange = function () { m.id = sel.value; window.CERT.draw(cv, teamOptions(m, THUMB)); };
         var row = document.createElement('div'); row.className = 'row';
         var g = document.createElement('button'); g.type = 'button'; g.className = 'ghost';
         g.textContent = m.female ? S.female : S.male;
@@ -161,7 +161,9 @@
         var d = document.createElement('button'); d.type = 'button'; d.textContent = S.dl;
         d.onclick = function () {
           if (usesPro() && !open_()) return paywall();
-          canvasBlob(cv).then(function (b) { save(b, fileName(m.name)); });
+          var full = document.createElement('canvas');
+          window.CERT.draw(full, teamOptions(m));
+          canvasBlob(full).then(function (b) { save(b, fileName(m.name)); });
         };
         if (lang === 'ar') row.appendChild(g);
         row.appendChild(d);
@@ -193,30 +195,33 @@
     e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, offset, true);
     return new Blob(parts.concat(central, [e.buffer]), { type: 'application/zip' });
   }
-  function teamCanvases() {
-    return team.map(function (m) { var cv = document.createElement('canvas'); window.CERT.draw(cv, teamOptions(m)); return cv; });
+  // يرسم أعضاء الفريق واحدًا واحدًا على نفس الـcanvas
+  function eachMember(options, fn) {
+    var cv = document.createElement('canvas');
+    return team.reduce(function (chain, m, i) {
+      return chain.then(function () { window.CERT.draw(cv, options(m)); return fn(cv, m, i); });
+    }, Promise.resolve());
   }
   function downloadZip() {
     if (!team.length) return;
     if (!open_()) return paywall();
-    var cvs = teamCanvases();
-    Promise.all(cvs.map(function (cv) { return canvasBlob(cv).then(function (b) { return b.arrayBuffer(); }); })).then(function (bufs) {
-      save(zip(bufs.map(function (b, i) { return { name: (i + 1) + '-' + fileName(team[i].name), data: new Uint8Array(b) }; })), 'office-awards-2026.zip');
-    });
+    var files = [];
+    eachMember(teamOptions, function (cv, m, i) {
+      return canvasBlob(cv).then(function (b) { return b.arrayBuffer(); })
+        .then(function (buf) { files.push({ name: (i + 1) + '-' + fileName(m.name), data: new Uint8Array(buf) }); });
+    }).then(function () { save(zip(files), 'office-awards-2026.zip'); })
+      .catch(function () { toast(S.failed); });
   }
   function printAll() {
     if (!team.length) return;
     if (!open_()) return paywall();
-    var prev = state.format; state.format = 'a4';
+    var box = $('printarea'); box.textContent = '';
     fontsReady('').then(function () {
-      var box = $('printarea'); box.textContent = '';
-      var waits = teamCanvases().map(function (cv) {
+      return eachMember(function (m) { var o = teamOptions(m); o.format = 'a4'; return o; }, function (cv) {
         var img = new Image(); box.appendChild(img);
-        return new Promise(function (res) { img.onload = res; img.src = cv.toDataURL('image/png'); });
+        return new Promise(function (res) { img.onload = res; img.src = cv.toDataURL('image/jpeg', 0.92); });
       });
-      state.format = prev;
-      Promise.all(waits).then(function () { window.print(); });
-    });
+    }).then(function () { window.print(); });
   }
 
   // ---------- الدفع ----------
@@ -229,7 +234,7 @@
     [].forEach.call(document.querySelectorAll('[data-paid]'), function (el) { el.hidden = !priced || isPro; });
     [].forEach.call(document.querySelectorAll('[data-launch]'), function (el) { el.hidden = priced; });
     [].forEach.call(document.querySelectorAll('.price'), function (el) { el.textContent = lang === 'ar' ? C.priceAr : C.priceEn; });
-    $('nofooterrow').hidden = !isPro;
+    $('nofooterrow').hidden = !open_();
     if (!priced) return;
     [].forEach.call(document.querySelectorAll('a.buy'), function (a) {
       a.href = C.payUrl;
@@ -270,6 +275,7 @@
       r.onchange = function () { state.format = r.value; render(); if (team.length) drawTeam(); };
     });
     ['name', 'ctitle', 'cdesc', 'cemoji', 'company'].forEach(function (id) { $(id).addEventListener('input', render); });
+    $('company').addEventListener('change', function () { if (team.length) drawTeam(); });
     $('nofooter').onchange = function () { render(); if (team.length) drawTeam(); };
     sel.onchange = function () { $('customrow').hidden = sel.value !== '_custom'; render(); };
     $('dice').onclick = function () {
@@ -277,9 +283,9 @@
     };
     $('logo').onchange = function () {
       var f = this.files && this.files[0];
-      if (!f) { state.logo = null; return render(); }
+      if (!f) { state.logo = null; if (team.length) drawTeam(); return render(); }
       var img = new Image(), u = URL.createObjectURL(f);
-      img.onload = function () { state.logo = img; URL.revokeObjectURL(u); render(); };
+      img.onload = function () { state.logo = img; URL.revokeObjectURL(u); render(); if (team.length) drawTeam(); };
       img.src = u;
     };
     $('download').onclick = doDownload;
@@ -303,7 +309,8 @@
         sel.value = a; $('customrow').hidden = false;
         $('ctitle').value = clip(h.get('ct'), 80); $('cdesc').value = clip(h.get('cd'), 160); $('cemoji').value = clip(h.get('ce'), 8);
       } else if (awardById(a)) sel.value = a;
-      if (themes[h.get('t')] && !themes[h.get('t')].pro) state.theme = h.get('t');
+      var th = h.get('t');
+      if (Object.prototype.hasOwnProperty.call(themes, th) && (!themes[th].pro || !C.payUrl)) state.theme = th;
       $('got').hidden = false;
       $('makeown').onclick = function () {
         history.replaceState(null, '', location.pathname); $('got').hidden = true; $('name').value = ''; $('name').focus(); render();

@@ -157,8 +157,10 @@
   function draw(canvas, o) {
     var S = SIZES[o.format] || SIZES.post, W = S.w, H = S.h, key = THEMES[o.theme] ? o.theme : 'gold';
     var T = THEMES[key], L = STR[o.lang], a4 = o.format === 'a4';
-    canvas.width = W; canvas.height = H;
+    var sc = o.scale || 1;
+    canvas.width = Math.round(W * sc); canvas.height = Math.round(H * sc);
     var ctx = canvas.getContext('2d');
+    ctx.scale(sc, sc);
     ctx.direction = o.lang === 'ar' ? 'rtl' : 'ltr';
     background(ctx, key, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

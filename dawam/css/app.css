@@ -76,7 +76,7 @@ footer{text-align:center;color:var(--mut);font-size:.85rem;padding:10px 16px 30p
 @media print{
 @page{size:A4 landscape;margin:0}
 body{background:#fff}
-body>*:not(#printarea){display:none!important}
+body:has(#printarea img)>*:not(#printarea){display:none!important}
 #printarea{display:block}
 #printarea img{width:100vw;height:100vh;object-fit:contain;display:block;page-break-after:always;break-after:page}
 }
