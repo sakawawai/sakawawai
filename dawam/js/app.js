@@ -292,6 +292,7 @@
 
     // رابط مشاركة: #n=..&a=..&t=..
     var h = new URLSearchParams(location.hash.slice(1));
+    if (!h.get('n') && h.get('a') && awardById(h.get('a'))) sel.value = h.get('a'); // من صفحة الأفكار
     if (h.get('n')) {
       $('name').value = clip(h.get('n'), 40);
       state.female = h.get('f') === '1';

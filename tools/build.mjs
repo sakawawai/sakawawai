@@ -163,7 +163,7 @@ function ideas(l) {
     if (!items.length) return '';
     return `<h2>${t.cats[c]}</h2><ul class="ideas">` + items.map((a) => {
       const title = A.gender(a.title, false), desc = A.gender(a.desc, false);
-      const link = `${home}#a=${a.id}&n=${encodeURIComponent(l === 'ar' ? 'اسم زميلك' : 'Your coworker')}`;
+      const link = `${home}#a=${a.id}`;
       return `<li><span class="em">${a.emoji}</span><div><h3>${esc(title)}</h3><p>${esc(desc)}</p><a href="${link}">${t.make}</a></div></li>`;
     }).join('') + '</ul>';
   }).join('\n');
