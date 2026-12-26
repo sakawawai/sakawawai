@@ -18,7 +18,6 @@ services:
     mem_limit: 512m
     environment:
       BASE_URL: ${BASE_URL}
-      IPN_URL: ${IPN_URL}
       PAYPAL_BUSINESS: ${PAYPAL_BUSINESS}
       ADMIN_KEY: ${ADMIN_KEY}
       NO_INDEXNOW: ${NO_INDEXNOW}
@@ -28,47 +27,17 @@ services:
     volumes:
       - code:/code:ro
       - data:/data
-    ports:
-      - "172.17.0.1:9101:9101"
+    networks: [default, front]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9101/healthz"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 5s
-  proxy:
-    image: caddy:2-alpine
-    depends_on: [app]
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "8443:8443"
-    environment:
-      SITE: ${SITE}
-    command:
-      - sh
-      - -c
-      - |
-        cat > /etc/caddy/Caddyfile <<'END'
-        {
-          https_port 8443
-        }
-        https://{$$SITE} {
-          reverse_proxy app:9101
-        }
-        http://{$$SITE} {
-          handle /ipn {
-            reverse_proxy app:9101
-          }
-          handle {
-            redir https://{$$SITE}:8443{uri} 302
-          }
-        }
-        END
-        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
-    volumes:
-      - caddy:/data
+networks:
+  front: # the network of the reverse proxy that owns port 443
+    name: fatoortak_default
+    external: true
 volumes:
   code:
   data:
-  caddy:
