@@ -67,7 +67,7 @@ async function ipn(req, res) {
   try {
     let v; for (let i = 0; i < 4 && !v; i++) { try { const r = await fetch(IPN, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'zaffa-ipn' }, body: Buffer.concat([Buffer.from('cmd=_notify-validate&'), raw]), signal: AbortSignal.timeout(15000) }); if (r.ok) v = await r.text(); } catch { await new Promise(r => setTimeout(r, 3000 * (i + 1))); } }
     if (v !== 'VERIFIED') return console.log('ipn rejected', v || 'no answer');
-    if (![g('receiver_email'), g('business')].some(x => x.toLowerCase() === BIZ)) return console.log('ipn wrong receiver');
+    if (![g('receiver_email'), g('business'), g('receiver_id')].some(x => x.toLowerCase() === BIZ)) return console.log('ipn wrong receiver');
     const st = g('payment_status'), txn = g('parent_txn_id') || g('txn_id'), inv = g('custom'), row = q.byId.get(inv);
     q.pay.run(txn, inv, st, +g('mc_gross') || 0, +g('mc_fee') || 0, g('mc_currency'), Date.now());
     console.log('ipn', st, g('mc_gross'), g('mc_currency'), row ? 'invite ok' : 'unknown invite', g('pending_reason'));
@@ -106,7 +106,7 @@ async function route(req, res) {
   }
   if (seg[0] === 'buy' && seg[1] && get) {
     const row = q.byId.get(seg[1]); if (!row) return html(req, res, P.notFound(), 404); if (!BIZ) throw Err(503, 'الدفع غير متاح حالياً. Payments are not available yet.'); hit('checkout');
-    const a = new URLSearchParams({ cmd: '_xclick', business: E.PAYPAL_BUSINESS, item_name: 'Zaffa invitation, full version', item_number: row.id, amount: PRICE, currency_code: 'USD', no_shipping: '1', no_note: '1', charset: 'utf-8', rm: '1', custom: row.id, invoice: `${row.id}-${rid(5)}`, notify_url: `${BASE}/ipn`, return: `${BASE}/m/${row.id}?paid=1`, cancel_return: `${BASE}/m/${row.id}`, lc: u.searchParams.get('lang') === 'en' ? 'US' : 'AR' });
+    const a = new URLSearchParams({ cmd: '_xclick', business: E.PAYPAL_BUSINESS, item_name: 'Zaffa invitation, full version', item_number: row.id, amount: PRICE, currency_code: 'USD', no_shipping: '1', no_note: '1', charset: 'utf-8', rm: '1', custom: row.id, invoice: `${row.id}-${rid(5)}`, notify_url: E.IPN_URL || `${BASE}/ipn`, return: `${BASE}/m/${row.id}?paid=1`, cancel_return: `${BASE}/m/${row.id}`, lc: u.searchParams.get('lang') === 'en' ? 'US' : 'AR' });
     res.writeHead(303, { location: `${PP}/cgi-bin/webscr?${a}`, 'cache-control': 'no-store', 'referrer-policy': 'origin' }); return res.end();
   }
   if (p === '/ipn' && m === 'POST') return ipn(req, res);

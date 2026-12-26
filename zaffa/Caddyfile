@@ -1,7 +1,0 @@
-{
-	http_port 80
-	https_port {$HTTPS_PORT:443}
-}
-{$SITE_HOST} {
-	reverse_proxy zaffa-app:9101
-}

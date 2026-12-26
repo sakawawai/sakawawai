@@ -1,0 +1,74 @@
+services:
+  code:
+    image: alpine/git:latest
+    entrypoint: ["sh", "-c"]
+    command:
+      - "rm -rf /code/* && git clone -q --depth 1 -b zaffa https://github.com/sakawawai/sakawawai /tmp/r && cp -r /tmp/r/zaffa/. /code/ && git -C /tmp/r rev-parse --short HEAD"
+    volumes:
+      - code:/code
+  app:
+    image: node:24-alpine
+    container_name: zaffa-app
+    working_dir: /code
+    command: ["node", "server.mjs"]
+    depends_on:
+      code:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      BASE_URL: ${BASE_URL}
+      IPN_URL: ${IPN_URL}
+      PAYPAL_BUSINESS: ${PAYPAL_BUSINESS}
+      ADMIN_KEY: ${ADMIN_KEY}
+      NO_INDEXNOW: ${NO_INDEXNOW}
+      PRICE: "2.99"
+      TRUST_PROXY: "1"
+      DATA_DIR: /data
+    volumes:
+      - code:/code:ro
+      - data:/data
+    ports:
+      - "172.17.0.1:9101:9101"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9101/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+  proxy:
+    image: caddy:2-alpine
+    depends_on: [app]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "8443:8443"
+    environment:
+      SITE: ${SITE}
+    command:
+      - sh
+      - -c
+      - |
+        cat > /etc/caddy/Caddyfile <<'END'
+        {
+          https_port 8443
+        }
+        https://{$$SITE} {
+          reverse_proxy app:9101
+        }
+        http://{$$SITE} {
+          handle /ipn {
+            reverse_proxy app:9101
+          }
+          handle {
+            redir https://{$$SITE}:8443{uri} 302
+          }
+        }
+        END
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - caddy:/data
+volumes:
+  code:
+  data:
+  caddy:
