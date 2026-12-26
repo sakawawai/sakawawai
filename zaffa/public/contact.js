@@ -1,0 +1,2 @@
+const f = document.getElementById('cf'), s = document.getElementById('cs');
+f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; try { const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contact: f.cc.value, body: f.cb.value }) }), j = await r.json(); if (!r.ok) throw Error(j.error); s.textContent = s.dataset.ok; f.reset(); } catch (x) { s.textContent = x.message; } b.disabled = false; };

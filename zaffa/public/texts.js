@@ -1,0 +1,1 @@
+for (const b of document.querySelectorAll('[data-copy]')) b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy); const o = b.textContent; b.textContent = 'انتسخ'; setTimeout(() => (b.textContent = o), 1600); };
