@@ -3,15 +3,15 @@ import { clean, esc } from './invite.mjs';
 import { toggle } from './music.mjs';
 const $ = s => document.querySelector(s), f = $('#ef'), pf = $('#pf'), en = document.documentElement.lang === 'en', t = (a, e) => (en ? e : a), P = en ? '/en' : '';
 const qs = new URLSearchParams(location.search), key = location.hash.slice(1), id = qs.get('id'), DK = 'zaffa:draft';
-const F = ['a', 'b', 'intro', 'body', 'date', 'time', 'venue', 'map', 'label1', 'label2', 'venue2', 'time2', 'map2', 'note', 'by'], B = ['kids', 'photo', 'gifts', 'rsvp'], R = ['type', 'lang', 'theme', 'music'];
+const F = ['a', 'b', 'intro', 'body', 'date', 'time', 'venue', 'map', 'label1', 'label2', 'venue2', 'time2', 'map2', 'note', 'by', 'tz'], B = ['kids', 'photo', 'gifts', 'rsvp'], R = ['type', 'lang', 'theme', 'music'];
 let ready = false, touched = false, last = '';
 const get = () => {
   const d = {}; for (const k of F) d[k] = $('#' + k).value; for (const k of B) d[k] = $('#' + k).checked; for (const k of R) d[k] = f.elements[k].value;
   if (!$('#split').checked) d.label1 = d.label2 = d.venue2 = d.time2 = d.map2 = '';
-  if (d.date) { const [y, m, dd] = d.date.split('-').map(Number), [h, mi] = (d.time || '20:00').split(':').map(Number); d.utc = new Date(y, m - 1, dd, h, mi).getTime(); }
   return d;
 };
-const set = d => { for (const k of F) if (d[k] != null && !(k.startsWith('label') && !d[k])) $('#' + k).value = d[k]; for (const k of B) if (k in d) $('#' + k).checked = !!d[k]; for (const k of R) if (d[k]) f.elements[k].value = d[k]; $('#split').checked = !!d.venue2; };
+const zoneOpt = z => { const s = $('#tz'); if (z && ![...s.options].some(o => o.value === z)) s.add(new Option(z.split('/').pop().replaceAll('_', ' '), z)); if (z) s.value = z; };
+const set = d => { zoneOpt(d.tz); for (const k of F) if (d[k] != null && !(k.startsWith('label') && !d[k])) $('#' + k).value = d[k]; for (const k of B) if (k in d) $('#' + k).checked = !!d[k]; for (const k of R) if (d[k]) f.elements[k].value = d[k]; $('#split').checked = !!d.venue2; };
 const show = to => { ready && pf.contentWindow.postMessage({ zaffa: get(), to }, location.origin); };
 const sugg = () => { const o = OCC[f.elements.type.value], inv = f.elements.lang.value; const L = inv === 'en' ? [[t('نص إنجليزي', 'Classic'), o.tEn]] : o.t; $('#sug').innerHTML = L.map(([h, x], i) => `<button type="button" data-i="${i}"><b>${esc(h)}</b><span>${esc(fill(x))}</span></button>`).join(''); return L; };
 const isStock = v => !v || Object.values(OCC).some(o => o.tEn === v || o.t.some(x => x[1] === v || fill(x[1]) === v));
@@ -22,8 +22,8 @@ const sync = (newType) => {
 };
 $('#sug').onclick = e => { const b = e.target.closest('button'); if (!b) return; const o = OCC[f.elements.type.value]; $('#body').value = f.elements.lang.value === 'en' ? o.tEn : fill(o.t[+b.dataset.i][1]); save(); show('.cover'); };
 const save = () => { if (!id) try { localStorage[DK] = JSON.stringify(get()); } catch {} };
-f.addEventListener('input', e => { const n = e.target.name; if (n === 'theme') touched = true; sync(n === 'type' || n === 'lang' ? n : ''); save(); const sec = ['date', 'time'].includes(n) ? '.when' : ['venue', 'map', 'split', 'venue2', 'label1', 'label2', 'time2', 'map2'].includes(n) ? '.where' : ['kids', 'photo', 'gifts', 'note'].includes(n) ? '.notes' : ['rsvp', 'by'].includes(n) ? '.rsvp' : '.cover'; show(sec !== last || ['type', 'theme'].includes(n) ? sec : ''); last = sec; });
-addEventListener('message', e => { if (e.origin === location.origin && e.data?.zaffaReady) { ready = true; show(); } });
+f.addEventListener('input', e => { const n = e.target.name; if (n === 'theme') touched = true; sync(n === 'type' || n === 'lang' ? n : ''); save(); const sec = ['date', 'time', 'tz'].includes(n) ? '.when' : ['venue', 'map', 'split', 'venue2', 'label1', 'label2', 'time2', 'map2'].includes(n) ? '.where' : ['kids', 'photo', 'gifts', 'note'].includes(n) ? '.notes' : ['rsvp', 'by'].includes(n) ? '.rsvp' : '.cover'; show(sec !== last || ['type', 'theme'].includes(n) ? sec : ''); last = sec; });
+addEventListener('message', e => { if (e.origin === location.origin && e.data?.zaffaReady) { ready = true; show(); } }); pf.src = '/frame';
 $('#hear').onclick = () => { const k = f.elements.music.value; if (k === 'none') { f.elements.music.value = 'oud'; save(); } $('#hear').textContent = toggle(f.elements.music.value) ? t('أوقفها', 'Stop') : t('اسمعها', 'Listen'); };
 $('#peek').onclick = () => { const on = document.body.classList.toggle('peeking'); $('#peek').textContent = on ? t('ارجع للكتابة', 'Back to editing') : t('شاهد الدعوة', 'See it'); };
 const fail = m => { const e = $('#err'); e.textContent = m; e.hidden = !m; };
@@ -41,7 +41,7 @@ f.onsubmit = async e => {
   } catch (x) { fail(x.message || t('تعذّر النشر، تأكد من الاتصال وجرّب مرة ثانية.', 'Could not publish. Check your connection and try again.')); b.disabled = false; }
 };
 const init = async () => {
-  $('#rsvp').checked = true; $('#date').min = $('#by').min = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  $('#rsvp').checked = true; try { zoneOpt(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch {} $('#date').min = $('#by').min = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   if (id) {
     const r = await fetch('/api/invites/' + id, { headers: { 'x-key': key } }), j = await r.json(); if (!r.ok) { fail(j.error); return; }
     touched = true; $('#date').min = $('#by').min = ''; set(j.data); $('#pub').textContent = t('احفظ التعديلات', 'Save changes'); sync(); show(); return;

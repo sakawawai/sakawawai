@@ -10,7 +10,7 @@ function pluck(f, dur = 1.9) { // Karplus-Strong
   for (let i = 0; i < n; i++) { const a = line[(w - L + len) % len], c = line[(w - L - 1 + 2 * len) % len], v = a * (1 - fr) + c * fr, y = (v * .52 + prev * .48) * .9965; prev = v; line[w] = y; w = (w + 1) % len; d[i] = y * Math.min(1, i / 40) * Math.min(1, (n - i) / 2000); }
   bufs.set(key, b); return b;
 }
-const play = (buf, t, g, det = 0) => { const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = buf; s.detune.value = det; v.gain.value = g; s.connect(v).connect(bus); s.start(t); };
+const play = (buf, t, g) => { const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = buf; v.gain.value = g; s.connect(v).connect(bus); s.start(t); };
 function drum(t, k) {
   const o = ctx.createOscillator(), g = ctx.createGain(), dum = k === 'D'; o.type = dum ? 'sine' : 'triangle';
   o.frequency.setValueAtTime(dum ? 128 : 390, t); o.frequency.exponentialRampToValueAtTime(dum ? 70 : 280, t + .12);

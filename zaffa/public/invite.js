@@ -4,7 +4,7 @@ const ar = inv.lang === 'ar', num = n => (ar ? String(n).replace(/\d/g, c => '٠
 const setMus = v => mus?.setAttribute('aria-pressed', v);
 if (door) {
   document.documentElement.style.overflow = 'hidden';
-  $('#open').onclick = () => { door.classList.add('go'); document.documentElement.style.overflow = ''; if (kind !== 'none') setMus(toggle(kind)); setTimeout(() => door.remove(), 1700); };
+  $('#open').onclick = () => { door.classList.add('go'); document.documentElement.style.overflow = ''; setTimeout(() => door.remove(), 1700); if (kind !== 'none') try { setMus(toggle(kind)); } catch { mus.hidden = true; } };
 }
 if (mus) mus.onclick = () => setMus(toggle(kind));
 const utc = +inv.dataset.utc, c = $('#count');

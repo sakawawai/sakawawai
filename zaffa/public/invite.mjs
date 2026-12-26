@@ -3,18 +3,26 @@ import { THEMES, theme, vars } from './themes.mjs';
 import { OCC, OCC_KEYS } from './texts.mjs';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MAPS = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google\.[a-z.]{2,6}|maps\.apple\.com|(www\.|ul\.)?waze\.com)\//i;
+const MAPS = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google\.[a-z.]{2,6}|maps\.apple(\.com)?|(www\.|ul\.)?waze\.com)\//i;
 const str = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n) : '');
 const date = v => (/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) ? v : '');
 const time = v => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '');
 
+// Moment of a local date and time in a given country, whatever the clock of the device in use.
+const zone = v => { try { return typeof v === 'string' && v.length < 40 && /^[A-Za-z]+(\/[\w+-]+)*$/.test(v) && new Intl.DateTimeFormat('en', { timeZone: v }) ? v : ''; } catch { return ''; } };
+const moment = (d, t, tz) => {
+  const [y, m, dd] = d.split('-').map(Number), [h, mi] = (t || '20:00').split(':').map(Number), want = Date.UTC(y, m - 1, dd, h, mi), f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+  const off = x => { const p = {}; for (const { type, value } of f.formatToParts(x)) p[type] = +value; return Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) - x; };
+  return want - off(want - off(want));
+};
+
 export function clean(d = {}) {
   const type = OCC_KEYS.includes(d.type) ? d.type : 'wedding';
-  const utc = Number(d.utc);
+  const tz = zone(d.tz), day = date(d.date), utc = day && tz ? moment(day, time(d.time), tz) : Number(d.utc);
   return {
     type, theme: THEMES.some(t => t.id === d.theme) ? d.theme : OCC[type].theme, lang: d.lang === 'en' ? 'en' : 'ar',
     a: str(d.a, 40), b: OCC[type].c ? str(d.b, 40) : '', intro: str(d.intro, 60), body: str(d.body, 420),
-    date: date(d.date), time: time(d.time), utc: Number.isFinite(utc) && utc > 1.7e12 && utc < 2.6e12 ? utc : 0,
+    date: day, time: time(d.time), tz, utc: Number.isFinite(utc) && utc > 1.7e12 && utc < 2.6e12 ? utc : 0,
     venue: str(d.venue, 90), map: MAPS.test(d.map || '') ? str(d.map, 400) : '',
     label1: str(d.label1, 30), venue2: str(d.venue2, 90), label2: str(d.label2, 30), time2: time(d.time2), map2: MAPS.test(d.map2 || '') ? str(d.map2, 400) : '',
     kids: !!d.kids, photo: !!d.photo, gifts: !!d.gifts, note: str(d.note, 200),
