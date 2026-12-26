@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { THEMES, theme } from './public/themes.mjs';
 import { clean, render, esc, names, heading, longDate } from './public/invite.mjs';
 import * as P from './pages.mjs';
+import { REFS } from './kit.mjs';
 
 const E = process.env, PORT = +(E.PORT || 9101), BASE = (E.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 const PRICE = (+(E.PRICE || 2.99)).toFixed(2), BIZ = (E.PAYPAL_BUSINESS || '').toLowerCase(), ADMIN = E.ADMIN_KEY || '';
@@ -83,7 +84,7 @@ const RESERVED = /^(admin|api|new|demo|test)$/;
 async function route(req, res) {
   const u = new URL(req.url, BASE), p = u.pathname, m = req.method, seg = p.split('/').filter(Boolean);
   const get = m === 'GET' || m === 'HEAD';
-  if (get && files.has(p)) { const v = cached(p, () => fs.readFileSync(files.get(p))), ext = path.extname(p); return send(req, res, 200, MIME[ext] || 'application/octet-stream', v.b, { gz: v.gz, 'cache-control': p.startsWith('/f/') || u.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=600' }); }
+  if (get && files.has(p)) { const v = cached(p, () => fs.readFileSync(files.get(p))), ext = path.extname(p); if (ext === '.mp4') { const n = v.b.length, r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''), h = { 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=86400' }; if (!r || (!r[1] && !r[2])) return send(req, res, 200, MIME[ext], v.b, h); const a = r[1] ? +r[1] : Math.max(0, n - +r[2]), z = r[1] && r[2] ? Math.min(+r[2], n - 1) : n - 1; if (a > z) { res.writeHead(416, { 'content-range': `bytes */${n}` }); return res.end(); } return send(req, res, 206, MIME[ext], v.b.subarray(a, z + 1), { ...h, 'content-range': `bytes ${a}-${z}/${n}` }); } return send(req, res, 200, MIME[ext] || 'application/octet-stream', v.b, { gz: v.gz, 'cache-control': p.startsWith('/f/') || u.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=600' }); }
   if (get && seg[0] === 'art') { const k = /^([a-z]+)-(top|bottom|door|div)\.svg$/.exec(seg[1] || ''); const t = k && THEMES.find(t => t.id === k[1]); if (!t) throw Err(404); const v = cached(p, () => t[k[2]]()); return send(req, res, 200, MIME['.svg'], v.b, { gz: v.gz, 'cache-control': 'public, max-age=86400' }); }
   if (get && p === '/healthz') return send(req, res, 200, 'text/plain', 'ok');
 
@@ -98,7 +99,7 @@ async function route(req, res) {
   if (get && seg[0] === 'demo') { const t = THEMES.find(t => t.id === seg[1]); if (!t) return html(req, res, P.notFound(), 404); hit('demo'); return html(req, res, P.demoPage(t, u.searchParams.get('lang') === 'en' ? 'en' : 'ar')); }
   if (get) {
     const lang = seg[0] === 'en' ? 'en' : 'ar', s = lang === 'en' ? seg.slice(1) : seg, page = P.page(lang, s, u.searchParams);
-    if (page) { if (!bots.test(req.headers['user-agent'] || '')) hit(s[0] === 'new' ? 'editor' : u.searchParams.get('ref') === 'inv' ? 'home_from_invite' : 'site'); return html(req, res, page); }
+    if (page) { if (!bots.test(req.headers['user-agent'] || '')) { const rf = u.searchParams.get('ref'); if (REFS.includes(rf)) hit('from_' + rf); hit(s[0] === 'new' ? 'editor' : u.searchParams.get('ref') === 'inv' ? 'home_from_invite' : 'site'); } return html(req, res, page); }
     if (p === '/robots.txt') return send(req, res, 200, 'text/plain', `User-agent: *\nAllow: /\nDisallow: /i/\nDisallow: /m/\nDisallow: /admin\nDisallow: /buy/\nSitemap: ${BASE}/sitemap.xml\n`);
     if (p === '/sitemap.xml') return send(req, res, 200, 'application/xml', P.sitemap());
     if (p === '/llms.txt') return send(req, res, 200, 'text/plain; charset=utf-8', P.llms());
@@ -136,7 +137,7 @@ async function route(req, res) {
     if (!k || !same(k, ADMIN)) return html(req, res, P.notFound(), 404);
     if (f) { const row = q.byId.get(f.get('id') || ''); if (row) q.paid.run(row.paid ? 0 : 1, row.id); res.writeHead(303, { location: `/admin?k=${encodeURIComponent(k)}` }); return res.end(); }
     const all = s => db.prepare(s).all();
-    return html(req, res, P.admin({ k, stats: all('SELECT * FROM stats ORDER BY day DESC, ev LIMIT 200'), pays: all('SELECT * FROM payments ORDER BY created DESC LIMIT 100'), invs: all('SELECT i.id,i.slug,i.paid,i.views,i.created,i.data,(SELECT count(*) FROM rsvps r WHERE r.invite=i.id) rs FROM invites i ORDER BY created DESC LIMIT 200'), msgs: all('SELECT * FROM messages ORDER BY id DESC LIMIT 100') }), 200, { 'x-robots-tag': 'noindex', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' });
+    return html(req, res, P.admin({ k, stats: all('SELECT * FROM stats ORDER BY day DESC, ev LIMIT 200'), pays: all('SELECT * FROM payments ORDER BY created DESC LIMIT 100'), invs: all('SELECT i.id,i.slug,i.paid,i.ref,i.views,i.created,i.data,(SELECT count(*) FROM rsvps r WHERE r.invite=i.id) rs FROM invites i ORDER BY created DESC LIMIT 200'), msgs: all('SELECT * FROM messages ORDER BY id DESC LIMIT 100') }), 200, { 'x-robots-tag': 'noindex', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' });
   }
   return html(req, res, P.notFound(), 404);
 }

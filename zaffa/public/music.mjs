@@ -4,7 +4,7 @@ const SR = 22050;
 const bufs = new Map();
 function pluck(f, dur = 1.9) { // Karplus-Strong
   const key = f.toFixed(2); if (bufs.has(key)) return bufs.get(key);
-  const n = Math.floor(SR * dur), b = ctx.createBuffer(1, n, SR), d = b.getChannelData(0), N = SR / f, len = Math.ceil(N) + 1, line = new Float32Array(len);
+  const n = Math.floor(SR * dur), b = ctx.createBuffer(1, n, SR), d = b.getChannelData(0), N = SR / f - .48, len = Math.ceil(N) + 1, line = new Float32Array(len);
   let lp = 0; for (let i = 0; i < len; i++) { lp = lp * .45 + (Math.random() * 2 - 1) * .55; line[i] = lp; }
   let w = 0, prev = 0; const fr = N - Math.floor(N), L = Math.floor(N);
   for (let i = 0; i < n; i++) { const a = line[(w - L + len) % len], c = line[(w - L - 1 + 2 * len) % len], v = a * (1 - fr) + c * fr, y = (v * .52 + prev * .48) * .9965; prev = v; line[w] = y; w = (w + 1) % len; d[i] = y * Math.min(1, i / 40) * Math.min(1, (n - i) / 2000); }

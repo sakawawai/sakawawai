@@ -1,6 +1,7 @@
 import { THEMES, theme, vars } from './public/themes.mjs';
 import { OCC, OCC_KEYS } from './public/texts.mjs';
 import { clean, render, cover, esc, names, heading, longDate, hijri } from './public/invite.mjs';
+import { kit } from './kit.mjs';
 let C = {}; export const setup = c => (C = c);
 const v = f => `${f}?v=${C.VER}`;
 const LOGO = `<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M4 38V20a16 16 0 0 1 32 0v18Z" fill="#c9e265"/><path d="M20 8v30" stroke="#8e1538" stroke-width="2.5"/><path d="M12 20l4 5-4 5-4-5zM28 20l4 5-4 5-4-5z" fill="#8e1538"/></svg>`;
@@ -17,7 +18,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 ${chrome ? `<header class="bar"><a class="logo" href="${L('/')}">${LOGO}<span>${t('زفّة', 'Zaffa')}</span></a><nav><a href="${L('/designs')}">${t('التصاميم', 'Designs')}</a>${lang === 'ar' ? '<a href="/texts">عبارات دعوات</a>' : ''}<a href="${L('/m')}">${t('دعواتي', 'My invites')}</a><a class="lang" href="${lang === 'en' ? path : '/en' + (path === '/' ? '' : path.startsWith('/texts') ? '' : path)}" lang="${t('en', 'ar')}">${t('English', 'العربية')}</a></nav></header>` : ''}
 ${body}
 ${chrome ? `<footer class="foot"><div class="logo">${LOGO}<span>${t('زفّة', 'Zaffa')}</span></div><p>${t('دعوات عربية تنفتح مثل الباب', 'Arabic invitations that open like a door')}</p><nav><a href="${L('/new')}">${t('اصنع دعوتك', 'Create yours')}</a><a href="${L('/designs')}">${t('التصاميم', 'Designs')}</a>${lang === 'ar' ? '<a href="/texts">عبارات دعوات</a>' : ''}<a href="${L('/privacy')}">${t('الخصوصية', 'Privacy')}</a><a href="${L('/terms')}">${t('الشروط والاسترجاع', 'Terms and refunds')}</a><a href="${L('/contact')}">${t('راسلنا', 'Contact')}</a></nav></footer>` : ''}
-${js.map(s => `<script type="module" src="${v(s)}"></script>`).join('')}</body></html>`;
+${(chrome ? ['/ref.js', ...js] : js).map(s => `<script type="module" src="${v(s)}"></script>`).join('')}</body></html>`;
 }
 
 const SAMPLE = {
@@ -134,10 +135,13 @@ export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?><urlset xmln
 export const llms = () => `# زفّة (Zaffa)\n\n> أداة عربية لصنع دعوات زفاف ومناسبات إلكترونية تُرسل برابط واحد على الواتساب، مع خريطة وعدّ تنازلي وتأكيد حضور. Arabic digital invitation maker (Arabic and English).\n\nالسعر: مجانية، والنسخة الكاملة $${C.PRICE} مرة واحدة لكل دعوة عبر PayPal.\n\n${PUB().map(([l, p]) => `- ${pageUrl(l, p)}`).join('\n')}\n`;
 
 export function admin({ k, stats, pays, invs, msgs }) {
-  const day = ms => new Date(ms).toISOString().slice(0, 16).replace('T', ' '), done = pays.filter(p => p.status === 'Completed'), T = (h, r) => `<div class="tw"><table><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr>${x.map(y => `<td>${y}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${h.length}">لا شيء بعد</td></tr>`}</tbody></table></div>`;
-  return layout({ noindex: true, title: 'المبيعات | زفّة', body: `<main class="sheet wide"><h1>المبيعات</h1><div class="kpi"><div><b><bdi>$${done.reduce((a, p) => a + p.gross, 0).toFixed(2)}</bdi></b><span>إجمالي المبيعات</span></div><div><b><bdi>$${done.reduce((a, p) => a + p.gross - p.fee, 0).toFixed(2)}</bdi></b><span>بعد رسوم PayPal</span></div><div><b>${invs.length}</b><span>دعوة</span></div><div><b>${invs.filter(i => i.paid).length}</b><span>كاملة</span></div></div>
+  const day = ms => new Date(ms).toISOString().slice(0, 16).replace('T', ' '), done = pays.filter(p => p.status === 'Completed' || p.gross < 0), T = (h, r) => `<div class="tw"><table><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr>${x.map(y => `<td>${y}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${h.length}">لا شيء بعد</td></tr>`}</tbody></table></div>`;
+  return layout({ noindex: true, title: 'المبيعات | زفّة', js: ['/admin.js'], body: `<main class="sheet wide"><h1>المبيعات</h1><div class="kpi"><div><b><bdi>$${done.reduce((a, p) => a + p.gross, 0).toFixed(2)}</bdi></b><span>إجمالي المبيعات</span></div><div><b><bdi>$${done.reduce((a, p) => a + p.gross - p.fee, 0).toFixed(2)}</bdi></b><span>بعد رسوم PayPal</span></div><div><b>${invs.length}</b><span>دعوة</span></div><div><b>${invs.filter(i => i.paid).length}</b><span>كاملة</span></div></div>
+<h2>انشر الآن</h2><p class="lead">كل زرّ يفتح التطبيق والنصّ مكتوب فيه، وعليك الإرسال فقط. كل رابط معلّم، فتعرف من الجدول أسفل الصفحة أي مكان جاب زوّاراً.</p>
+<div class="vid"><video src="/promo.mp4" poster="/promo.jpg" controls playsinline preload="none"></video><div><h3>فيديو ٢٠ ثانية</h3><p>طولي، جاهز لتيك توك وريلز وسناب وحالة واتساب. الموسيقى من تأليف التطبيق نفسه، فلا حقوق عليها لأحد.</p><a class="b" href="/promo.mp4" download="zaffa.mp4">نزّل الفيديو</a></div></div>
+<div class="kit">${kit(C.BASE, C.PRICE).map(o => `<section><h3>${o.t}</h3><textarea id="k-${o.r}" rows="9" readonly>${esc(o.x)}</textarea><p>${o.go ? `<a class="b" href="${esc(o.go[1])}" target="_blank" rel="noopener">${o.go[0]}</a> ` : ''}<button type="button" class="b alt" data-copy="k-${o.r}">انسخ النصّ</button></p></section>`).join('')}</div>
 <h2>المدفوعات</h2>${T(['الوقت UTC', 'المبلغ', 'الحالة', 'العملية', 'الدعوة'], pays.map(p => [day(p.created), `<bdi>${p.gross} ${esc(p.currency)}</bdi>`, esc(p.status), esc(p.txn), esc(p.invite)]))}
 <h2>الرسائل</h2>${T(['الوقت UTC', 'التواصل', 'الرسالة'], msgs.map(m => [day(m.created), esc(m.contact), esc(m.body)]))}
-<h2>الدعوات</h2>${T(['الوقت UTC', 'الدعوة', 'النوع', 'مشاهدات', 'ردود', 'النسخة'], invs.map(i => { const d = JSON.parse(i.data); return [day(i.created), `<a href="/i/${esc(i.slug)}">${esc(i.slug)}</a>`, OCC[d.type]?.ar || '', i.views, i.rs, `<form method="post" action="/admin"><input type="hidden" name="k" value="${esc(k)}"><input type="hidden" name="id" value="${esc(i.id)}"><button class="b alt">${i.paid ? 'كاملة، أوقفها' : 'مجانية، فعّلها'}</button></form>`]; }))}
+<h2>الدعوات</h2>${T(['الوقت UTC', 'الدعوة', 'النوع', 'من أين', 'مشاهدات', 'ردود', 'النسخة'], invs.map(i => { const d = JSON.parse(i.data); return [day(i.created), `<a href="/i/${esc(i.slug)}">${esc(i.slug)}</a>`, OCC[d.type]?.ar || '', esc(i.ref || ''), i.views, i.rs, `<form method="post" action="/admin"><input type="hidden" name="k" value="${esc(k)}"><input type="hidden" name="id" value="${esc(i.id)}"><button class="b alt">${i.paid ? 'كاملة، أوقفها' : 'مجانية، فعّلها'}</button></form>`]; }))}
 <h2>الأرقام اليومية</h2>${T(['اليوم', 'الحدث', 'العدد'], stats.map(s => [s.day, esc(s.ev), s.n]))}</main>` });
 }
