@@ -21,6 +21,7 @@ services:
       PAYPAL_BUSINESS: ${PAYPAL_BUSINESS}
       ADMIN_KEY: ${ADMIN_KEY}
       NO_INDEXNOW: ${NO_INDEXNOW}
+      RELEASE: ${RELEASE}
       PRICE: "2.99"
       TRUST_PROXY: "1"
       DATA_DIR: /data
