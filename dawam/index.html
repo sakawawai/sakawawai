@@ -1,1 +1,89 @@
-<!doctype html><meta charset="utf-8"><title>جوائز الدوام</title><p dir="rtl">قريباً…</p>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جوائز الدوام ٢٠٢٦ — شهادات مضحكة للموظفين وزملاء الشغل (مجانًا)</title>
+<meta name="description" content="اصنع شهادة مضحكة لزميلك بأقل من دقيقة: اختار اللقب، اكتب الاسم، وابعتها على قروب الشغل. أفكار جاهزة لحفلة نهاية السنة، بدون تسجيل.">
+<link rel="canonical" href="https://sakawawai.github.io/sakawawai/dawam/">
+<link rel="alternate" hreflang="ar" href="https://sakawawai.github.io/sakawawai/dawam/">
+<link rel="alternate" hreflang="en" href="https://sakawawai.github.io/sakawawai/dawam/en/">
+<link rel="alternate" hreflang="x-default" href="https://sakawawai.github.io/sakawawai/dawam/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="جوائز الدوام ٢٠٢٦ — شهادات مضحكة للموظفين وزملاء الشغل (مجانًا)">
+<meta property="og:description" content="اصنع شهادة مضحكة لزميلك بأقل من دقيقة: اختار اللقب، اكتب الاسم، وابعتها على قروب الشغل. أفكار جاهزة لحفلة نهاية السنة، بدون تسجيل.">
+<meta property="og:url" content="https://sakawawai.github.io/sakawawai/dawam/">
+<meta property="og:image" content="https://sakawawai.github.io/sakawawai/dawam/img/og-ar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b1a5c">
+<link rel="icon" href="./img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./css/app.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"جوائز الدوام ٢٠٢٦","url":"https://sakawawai.github.io/sakawawai/dawam/","description":"اصنع شهادة مضحكة لزميلك بأقل من دقيقة: اختار اللقب، اكتب الاسم، وابعتها على قروب الشغل. أفكار جاهزة لحفلة نهاية السنة، بدون تسجيل.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","inLanguage":"ar","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="./">🏆 جوائز الدوام ٢٠٢٦</a>
+<nav><a href="./ideas/">كل أفكار الألقاب</a><a href="./en/" lang="en">English</a></nav></header>
+<main>
+<section class="hero"><h1>وزّع جوائز آخر السنة على الدوام</h1><p>اختار لقب، اكتب اسم زميلك، وابعت الشهادة على القروب. بدون تسجيل، وكل إشي بضل بجهازك.</p></section>
+<div id="got" class="got" hidden><span>🎉 وصلتك جائزة! ردّها لصاحبها:</span> <button type="button" id="makeown">اعمل شهادة لزميلك</button></div>
+<div class="maker">
+<form class="panel" onsubmit="return false">
+<label class="f"><b>اسم الفائز</b><input id="name" type="text" maxlength="40" autocomplete="off" placeholder="مثلاً: أبو محمد"></label>
+<fieldset class="f"><b>الصيغة</b><label class="pill"><input type="radio" name="gender" value="m" checked><span>مذكر</span></label><label class="pill"><input type="radio" name="gender" value="f"><span>مؤنث</span></label></fieldset>
+<label class="f"><b>اللقب</b><span class="with-btn"><select id="award"></select><button type="button" id="dice" title="لقب عشوائي" aria-label="لقب عشوائي">🎲</button></span></label>
+<div id="customrow" class="custom" hidden>
+<label class="f"><b>عنوان اللقب</b><input id="ctitle" type="text" maxlength="80"></label>
+<label class="f"><b>سبب الاستحقاق</b><input id="cdesc" type="text" maxlength="160"></label>
+<label class="f short"><b>رمز</b><input id="cemoji" type="text" maxlength="8" value="🏅"></label>
+</div>
+</form>
+<div class="stage">
+<canvas id="preview" width="1080" height="1350" role="img" aria-label="معاينة الشهادة"></canvas>
+<p id="prohint" class="prohint" hidden>هاي معاينة لمزايا حزمة الحفلة. <button type="button" class="link" onclick="document.getElementById('paywall').showModal()">★ حزمة الحفلة</button></p>
+<div class="actions"><button type="button" id="share" class="primary">📤 ابعتها</button><button type="button" id="download">⬇️ نزّل الصورة</button><button type="button" id="copylink" class="ghost">🔗 انسخ رابط الشهادة</button></div>
+<p class="launch" data-launch hidden>🎁 كل المزايا مجانية لفترة الإطلاق.</p>
+</div>
+<form class="panel look" onsubmit="return false">
+<div class="f"><b>التصميم</b><div id="themes" class="themes"></div></div>
+<fieldset class="f"><b>المقاس</b><label class="pill"><input type="radio" name="format" value="post" checked><span>للمشاركة</span></label><label class="pill"><input type="radio" name="format" value="a4"><span>للطباعة A4</span></label></fieldset>
+<details class="f"><summary>اسم الشركة وشعارها (اختياري)</summary>
+<label class="f"><b>اسم الشركة أو القسم</b><input id="company" type="text" maxlength="60"></label>
+<label class="f"><b>الشعار</b><input id="logo" type="file" accept="image/*"></label>
+<label class="check" id="nofooterrow" hidden><input type="checkbox" id="nofooter"> شيل رمز الموقع من أسفل الشهادة</label>
+</details>
+</form>
+</div>
+<section class="panel teamsec">
+<h2>حفلة نهاية السنة؟ وزّع على كل الفريق</h2><p>اكتب أسماء الفريق، كل اسم بسطر، وبنوزّع عليهم ألقاب عشوائية. بتقدر تغيّر أي لقب.</p>
+<textarea id="names" rows="5" placeholder="أحمد
+سارة
+خالد" aria-label="اكتب أسماء الفريق، كل اسم بسطر، وبنوزّع عليهم ألقاب عشوائية. بتقدر تغيّر أي لقب."></textarea>
+<div class="actions"><button type="button" id="maketeam" class="primary">🎲 وزّع الألقاب</button></div>
+<div id="teamactions" class="actions" hidden><button type="button" id="zip">🗜️ نزّل الكل ZIP</button><button type="button" id="print">🖨️ اطبع الكل / PDF</button></div>
+<div id="team" class="team"></div>
+</section>
+<section class="panel pack" data-paid hidden>
+<h2>حزمة الحفلة 🎉</h2><ul><li>ثلاث تصاميم زيادة: قرار إداري، ملكي، خبر عاجل</li><li>اسم شركتك وشعارها على الشهادة</li><li>كل الفريق بكبسة وحدة: ZIP أو PDF للطباعة</li><li>بدون رمز الموقع أسفل الشهادة</li></ul>
+<p><button type="button" class="primary" onclick="document.getElementById('paywall').showModal()">افتح الحزمة — <span class="price"></span></button></p>
+</section>
+</main>
+<dialog id="paywall">
+<h2>حزمة الحفلة 🎉</h2><ul><li>ثلاث تصاميم زيادة: قرار إداري، ملكي، خبر عاجل</li><li>اسم شركتك وشعارها على الشهادة</li><li>كل الفريق بكبسة وحدة: ZIP أو PDF للطباعة</li><li>بدون رمز الموقع أسفل الشهادة</li></ul>
+<p class="once">دفعة وحدة، مش اشتراك</p>
+<p><a class="btn primary buy" target="_blank" rel="noopener" href="#">افتح الحزمة — <span class="price"></span></a></p>
+<p><button type="button" id="ipaid" hidden>دفعت ✅ افتح الحزمة</button></p>
+<p class="small">بعد الدفع ارجع لهون واكبس الزر. بنثق فيك 🤝</p>
+<button type="button" id="closepay" class="link">سكّر</button>
+</dialog>
+<footer><p>ما بنجمع أي بيانات: الأسماء والشعارات ما بتطلع من جهازك.</p><p><a href="./ideas/">كل أفكار الألقاب</a></p></footer>
+<div id="toast" role="status"></div>
+<div id="printarea"></div>
+<script src="./js/config.js"></script>
+<script src="./js/qrcode.js"></script>
+<script src="./js/awards.js"></script>
+<script src="./js/cert.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>

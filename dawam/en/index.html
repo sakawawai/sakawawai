@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office Awards 2026 — Funny Certificate Maker for Coworkers (Free)</title>
+<meta name="description" content="Make a funny award certificate for a coworker in under a minute: pick a title, type a name, send it to the team chat. Ready-made ideas for your end-of-year party, no sign-up.">
+<link rel="canonical" href="https://sakawawai.github.io/sakawawai/dawam/en/">
+<link rel="alternate" hreflang="ar" href="https://sakawawai.github.io/sakawawai/dawam/">
+<link rel="alternate" hreflang="en" href="https://sakawawai.github.io/sakawawai/dawam/en/">
+<link rel="alternate" hreflang="x-default" href="https://sakawawai.github.io/sakawawai/dawam/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Office Awards 2026 — Funny Certificate Maker for Coworkers (Free)">
+<meta property="og:description" content="Make a funny award certificate for a coworker in under a minute: pick a title, type a name, send it to the team chat. Ready-made ideas for your end-of-year party, no sign-up.">
+<meta property="og:url" content="https://sakawawai.github.io/sakawawai/dawam/en/">
+<meta property="og:image" content="https://sakawawai.github.io/sakawawai/dawam/img/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b1a5c">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/app.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Office Awards 2026","url":"https://sakawawai.github.io/sakawawai/dawam/en/","description":"Make a funny award certificate for a coworker in under a minute: pick a title, type a name, send it to the team chat. Ready-made ideas for your end-of-year party, no sign-up.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../en/">🏆 Office Awards 2026</a>
+<nav><a href="../en/ideas/">All award ideas</a><a href="../" lang="ar">العربية</a></nav></header>
+<main>
+<section class="hero"><h1>Hand out the end-of-year office awards</h1><p>Pick an award, type your coworker's name, drop the certificate in the team chat. No sign-up, and everything stays on your device.</p></section>
+<div id="got" class="got" hidden><span>🎉 You got an award! Return the favour:</span> <button type="button" id="makeown">Make one for a coworker</button></div>
+<div class="maker">
+<form class="panel" onsubmit="return false">
+<label class="f"><b>Winner</b><input id="name" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Alex"></label>
+
+<label class="f"><b>Award</b><span class="with-btn"><select id="award"></select><button type="button" id="dice" title="Random award" aria-label="Random award">🎲</button></span></label>
+<div id="customrow" class="custom" hidden>
+<label class="f"><b>Award title</b><input id="ctitle" type="text" maxlength="80"></label>
+<label class="f"><b>Why they earned it</b><input id="cdesc" type="text" maxlength="160"></label>
+<label class="f short"><b>Icon</b><input id="cemoji" type="text" maxlength="8" value="🏅"></label>
+</div>
+</form>
+<div class="stage">
+<canvas id="preview" width="1080" height="1350" role="img" aria-label="Certificate preview"></canvas>
+<p id="prohint" class="prohint" hidden>This is a preview of Party Pack features. <button type="button" class="link" onclick="document.getElementById('paywall').showModal()">★ Party Pack</button></p>
+<div class="actions"><button type="button" id="share" class="primary">📤 Send it</button><button type="button" id="download">⬇️ Download</button><button type="button" id="copylink" class="ghost">🔗 Copy certificate link</button></div>
+<p class="launch" data-launch hidden>🎁 Everything is free during launch.</p>
+</div>
+<form class="panel look" onsubmit="return false">
+<div class="f"><b>Design</b><div id="themes" class="themes"></div></div>
+<fieldset class="f"><b>Size</b><label class="pill"><input type="radio" name="format" value="post" checked><span>For sharing</span></label><label class="pill"><input type="radio" name="format" value="a4"><span>A4 print</span></label></fieldset>
+<details class="f"><summary>Company name and logo (optional)</summary>
+<label class="f"><b>Company or team name</b><input id="company" type="text" maxlength="60"></label>
+<label class="f"><b>Logo</b><input id="logo" type="file" accept="image/*"></label>
+<label class="check" id="nofooterrow" hidden><input type="checkbox" id="nofooter"> Remove the site code from the bottom</label>
+</details>
+</form>
+</div>
+<section class="panel teamsec">
+<h2>Office party? Award the whole team</h2><p>Type your team, one name per line, and we hand out random awards. Change any of them.</p>
+<textarea id="names" rows="5" placeholder="Alex
+Sam
+Jordan" aria-label="Type your team, one name per line, and we hand out random awards. Change any of them."></textarea>
+<div class="actions"><button type="button" id="maketeam" class="primary">🎲 Hand out awards</button></div>
+<div id="teamactions" class="actions" hidden><button type="button" id="zip">🗜️ Download all (ZIP)</button><button type="button" id="print">🖨️ Print all / PDF</button></div>
+<div id="team" class="team"></div>
+</section>
+<section class="panel pack" data-paid hidden>
+<h2>Party Pack 🎉</h2><ul><li>Three extra designs: Official memo, Royal, Breaking news</li><li>Your company name and logo on the certificate</li><li>The whole team in one click: ZIP or print-ready PDF</li><li>No site code at the bottom</li></ul>
+<p><button type="button" class="primary" onclick="document.getElementById('paywall').showModal()">Unlock the pack — <span class="price"></span></button></p>
+</section>
+</main>
+<dialog id="paywall">
+<h2>Party Pack 🎉</h2><ul><li>Three extra designs: Official memo, Royal, Breaking news</li><li>Your company name and logo on the certificate</li><li>The whole team in one click: ZIP or print-ready PDF</li><li>No site code at the bottom</li></ul>
+<p class="once">One-time payment, no subscription</p>
+<p><a class="btn primary buy" target="_blank" rel="noopener" href="#">Unlock the pack — <span class="price"></span></a></p>
+<p><button type="button" id="ipaid" hidden>I paid ✅ unlock</button></p>
+<p class="small">Come back after paying and press the button. We trust you 🤝</p>
+<button type="button" id="closepay" class="link">Close</button>
+</dialog>
+<footer><p>We collect nothing: names and logos never leave your device.</p><p><a href="../en/ideas/">All award ideas</a></p></footer>
+<div id="toast" role="status"></div>
+<div id="printarea"></div>
+<script src="../js/config.js"></script>
+<script src="../js/qrcode.js"></script>
+<script src="../js/awards.js"></script>
+<script src="../js/cert.js"></script>
+<script src="../js/app.js"></script>
+</body>
+</html>
