@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /thanks-__THANKS_SLUG__/
+Sitemap: https://fatoortak.aldiah.tech/sitemap.xml

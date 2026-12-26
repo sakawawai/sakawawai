@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>شكراً لشرائك فاتورتك Pro</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:#F3F6F8;color:#0F1F2A;display:grid;place-items:center;min-height:100vh;padding:20px;box-sizing:border-box}
+.box{background:#fff;border:1px solid #E2E8EC;border-radius:20px;padding:30px;max-width:560px;width:100%;box-shadow:0 20px 60px rgba(15,31,42,.1);text-align:center}
+h1{font-size:26px;margin:0 0 8px}p{color:#334;line-height:1.7}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;letter-spacing:2px;background:#0F1F2A;color:#FDE68A;padding:14px 18px;border-radius:12px;direction:ltr;display:inline-block;margin:12px 0;user-select:all}
+.btn{display:inline-flex;gap:8px;align-items:center;border-radius:12px;padding:13px 22px;font-weight:800;border:1px solid #E2E8EC;background:#fff;color:#0F1F2A;text-decoration:none;cursor:pointer;margin:4px}
+.btn.primary{background:#0E7490;border-color:#0E7490;color:#fff}
+small{color:#5B6B76}
+</style></head>
+<body><div class="box">
+<div style="font-size:46px">🎉</div>
+<h1>شكراً! تم تفعيل طلبك</h1>
+<p>هذا كود تفعيل <b>فاتورتك Pro</b> الخاص بك. انسخه واحتفظ به:</p>
+<div class="code" id="c">FTK-CODE-PLACEHOLDER</div>
+<div>
+  <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('c').textContent).then(()=>this.textContent='تم النسخ ✓')">📋 نسخ الكود</button>
+  <a class="btn primary" id="go" href="../app/#pro">فتح التطبيق وتفعيل Pro ←</a>
+</div>
+<p style="margin-top:18px"><small>الكود يعمل على أي جهاز تستخدمه. لو واجهت مشكلة، راسلنا على <a href="mailto:wdalibilal@gmail.com?subject=Fatoortak%20Pro">wdalibilal@gmail.com</a> مع إيصال PayPal وسنساعدك فوراً.</small></p>
+<p><small>Thank you for buying Fatoortak Pro. Copy the code above and paste it in the app under “Get Pro”.</small></p>
+</div>
+<script>document.getElementById('go').href='../app/?code='+encodeURIComponent(document.getElementById('c').textContent);</script>
+</body></html>
